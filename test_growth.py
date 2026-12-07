@@ -1,8 +1,10 @@
+import http.client
+import io
 import unittest
 import urllib.error
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from growth import (
     GRID_H,
@@ -25,6 +27,33 @@ from growth import (
 
 
 class GrowthTest(unittest.TestCase):
+    def test_disconnect_retries_only_the_interrupted_request(self):
+        responses = [
+            io.BytesIO(b'{"count": 1}'),
+            http.client.RemoteDisconnected(),
+            urllib.error.URLError(ConnectionResetError()),
+            io.BytesIO(b'{"count": 2}'),
+        ]
+        with patch("growth.urllib.request.urlopen", side_effect=responses) as open_url, patch("growth.time.sleep") as sleep:
+            self.assertEqual(fetch_stars("owner/first", None), 1)
+            self.assertEqual(fetch_stars("owner/second", None), 2)
+        paths = [c.args[0].full_url.split("/")[-3] for c in open_url.call_args_list]
+        self.assertEqual(paths, ["first", "second", "second", "second"])
+        self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+
+    def test_disconnect_limit_and_other_errors(self):
+        cases = [
+            (http.client.RemoteDisconnected(), 3),
+            (urllib.error.HTTPError("https://api.github.com", 401, "Unauthorized", {}, None), 1),
+            (urllib.error.URLError(TimeoutError()), 1),
+        ]
+        for error, attempts in cases:
+            with self.subTest(error=error), patch("growth.urllib.request.urlopen", side_effect=error) as open_url, patch("growth.time.sleep") as sleep:
+                with self.assertRaises(type(error)):
+                    fetch_stars("owner/project", None)
+                self.assertEqual(open_url.call_count, attempts)
+                self.assertEqual(sleep.call_count, attempts - 1)
+
     def test_hundred_levels_need_more_points_each_time(self):
         self.assertEqual(len(LEVELS), MAX_LEVEL)
         self.assertEqual(LEVELS[0].threshold, 0)

@@ -12,12 +12,14 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import math
 import os
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -757,8 +759,17 @@ def _get_json(url: str, token: str | None):
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as response:
-        return json.load(response)
+    request = urllib.request.Request(url, headers=headers)
+    disconnects = (ConnectionResetError, ConnectionAbortedError, BrokenPipeError, http.client.IncompleteRead)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return json.load(response)
+        except (*disconnects, urllib.error.URLError) as error:
+            cause = error.reason if isinstance(error, urllib.error.URLError) else error
+            if not isinstance(cause, disconnects) or attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
 
 
 def fetch_traffic(repo: str, token: str) -> dict:
