@@ -81,19 +81,20 @@
     "2026-12-17": 2,
     "2026-12-18": 2,
     "2026-12-19": 2,
-    "2026-12-20": 0
+    "2026-12-20": 1,
+    "2026-12-21": 0
   },
-  "visitors_total": 71,
+  "visitors_total": 72,
   "stars": 0,
   "work": {
-    "commits": 1553,
-    "active_days": 63,
-    "points": 4411
+    "commits": 1564,
+    "active_days": 64,
+    "points": 4426
   },
-  "score": 4482,
+  "score": 4498,
   "stage": {
     "level": 65,
     "name": "새가 쉬는 나무"
   },
-  "updated_at": "2026-12-20T19:00:09+00:00"
+  "updated_at": "2026-12-21T22:21:33+00:00"
 }
