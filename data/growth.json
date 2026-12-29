@@ -1,6 +1,6 @@
 {
   "scope": "owned_repositories",
-  "repo_count": 47,
+  "repo_count": 48,
   "visitors_by_day": {
     "2026-10-02": 0,
     "2026-10-03": 0,
@@ -88,19 +88,21 @@
     "2026-12-24": 3,
     "2026-12-25": 2,
     "2026-12-26": 3,
-    "2026-12-27": 0
+    "2026-12-27": 6,
+    "2026-12-28": 0,
+    "2026-12-29": 0
   },
-  "visitors_total": 86,
+  "visitors_total": 92,
   "stars": 0,
   "work": {
-    "commits": 1578,
-    "active_days": 65,
-    "points": 4447
+    "commits": 1607,
+    "active_days": 66,
+    "points": 4507
   },
-  "score": 4533,
+  "score": 4599,
   "stage": {
-    "level": 65,
+    "level": 66,
     "name": "새가 쉬는 나무"
   },
-  "updated_at": "2026-12-27T19:22:20+00:00"
+  "updated_at": "2026-12-29T00:01:55+00:00"
 }
